@@ -231,6 +231,7 @@ describe("DesktopClerk", () => {
     const received: string[] = [];
     const first = "t3code://new?prompt=first";
     const second = "t3code://threads/env-1/thread-1";
+    const corkThread = "t3cork://app/env-1/mcp%3A1";
     const later = "t3code://new?prompt=later";
     const launchPair = "t3code://pair?pairingUrl=https%3A%2F%2Fvps.example.com%2F%23token%3Dabc";
     const delivered = Promise.withResolvers<void>();
@@ -246,13 +247,14 @@ describe("DesktopClerk", () => {
       listeners.get("second-instance")?.({}, ["t3", first]);
       listeners.get("second-instance")?.({}, ["t3", second]);
       listeners.get("open-url")?.({ preventDefault: () => undefined }, launchPair);
+      listeners.get("open-url")?.({ preventDefault: () => undefined }, corkThread);
       assert.deepEqual(received, []);
 
       yield* clerk.configure();
       listeners.get("second-instance")!({}, ["t3", later]);
       yield* Effect.promise(() => delivered.promise);
 
-      assert.deepEqual(received, [launchPair, first, second, later]);
+      assert.deepEqual(received, [launchPair, corkThread, first, second, later]);
     }).pipe(
       Effect.scoped,
       Effect.provide(layerDesktopClerk(true, [], "darwin", undefined, undefined, listeners)),

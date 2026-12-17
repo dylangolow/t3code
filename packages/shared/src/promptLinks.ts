@@ -233,12 +233,43 @@ export function buildNewThreadLink(input: {
 const APP_SCHEME = /^t3code(?:-[a-z]+)?:$/;
 const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
 
+const CORK_SCHEME = /^t3cork(?:-dev|-preview)?:$/;
+const CORK_IDENTIFIER = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
+
+function corkThreadPath(environmentId: string, threadId: string): string | null {
+  if (
+    environmentId === "new" ||
+    !CORK_IDENTIFIER.test(environmentId) ||
+    !CORK_IDENTIFIER.test(threadId)
+  ) {
+    return null;
+  }
+  return `/${encodeURIComponent(environmentId)}/${encodeURIComponent(threadId)}`;
+}
+
+export function corkThreadDeepLink(environmentId: string, threadId: string): string | null {
+  const path = corkThreadPath(environmentId, threadId);
+  return path === null ? null : `t3cork://app${path}`;
+}
+
+function corkThreadAppPath(url: URL): string | null {
+  if (url.host !== "app" || url.username || url.password) return null;
+  const match = THREAD_PATH.exec(url.pathname);
+  if (!match?.[1] || !match[2]) return null;
+  try {
+    return corkThreadPath(decodeURIComponent(match[1]), decodeURIComponent(match[2]));
+  } catch {
+    return null;
+  }
+}
+
 export function promptLinkAppPath(
   value: string,
   hostedAppUrl: string = DEFAULT_HOSTED_APP_URL,
 ): string | null {
   const url = parseUrl(value);
   if (!url) return null;
+  if (CORK_SCHEME.test(url.protocol)) return corkThreadAppPath(url);
   if (APP_SCHEME.test(url.protocol)) {
     if (url.host === "new" && (url.pathname === "" || url.pathname === "/")) {
       return `/new${url.search}`;
