@@ -1,5 +1,5 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { corkThreadDeepLink } from "@t3tools/shared/promptLinks";
+import { desktopThreadDeepLink } from "@t3tools/shared/promptLinks";
 import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
 
@@ -21,12 +21,12 @@ export function DesktopThreadHandoff({ threadRef }: { threadRef: ScopedThreadRef
     return null;
   }
 
-  const href = corkThreadDeepLink(threadRef.environmentId, threadRef.threadId);
+  const href = desktopThreadDeepLink(threadRef.environmentId, threadRef.threadId);
   if (!href) return null;
   return (
     <div className="hidden shrink-0 items-center justify-end gap-2 border-b px-3 py-1 md:flex">
       <Button size="sm" variant="outline" render={<a href={href} />}>
-        {gt`Open in ${{ app: "T3 Cork" }}`}
+        {gt`Open in ${{ app: "T3 Code" }}`}
       </Button>
       <Button size="sm" variant="ghost" onClick={() => setStayInBrowser(true)}>
         <T>Don&apos;t show this again</T>
