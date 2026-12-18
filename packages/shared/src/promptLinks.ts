@@ -230,8 +230,38 @@ export function buildNewThreadLink(input: {
   return url.toString();
 }
 
-const APP_SCHEME = /^t3code(?:-[a-z]+)?:$/;
+const APP_SCHEME = /^(?:t3code(?:-[a-z]+)?|t3dygo(?:-dev|-preview)?):$/;
 const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
+
+const CORK_SCHEME = /^t3cork(?:-dev|-preview)?:$/;
+const HANDOFF_IDENTIFIER = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
+
+function threadHandoffPath(environmentId: string, threadId: string): string | null {
+  if (
+    environmentId === "new" ||
+    !HANDOFF_IDENTIFIER.test(environmentId) ||
+    !HANDOFF_IDENTIFIER.test(threadId)
+  ) {
+    return null;
+  }
+  return `/${encodeURIComponent(environmentId)}/${encodeURIComponent(threadId)}`;
+}
+
+export function desktopThreadDeepLink(environmentId: string, threadId: string): string | null {
+  const path = threadHandoffPath(environmentId, threadId);
+  return path === null ? null : `t3dygo://threads${path}`;
+}
+
+function corkThreadAppPath(url: URL): string | null {
+  if ((url.host !== "app" && url.host !== "threads") || url.username || url.password) return null;
+  const match = THREAD_PATH.exec(url.pathname);
+  if (!match?.[1] || !match[2]) return null;
+  try {
+    return threadHandoffPath(decodeURIComponent(match[1]), decodeURIComponent(match[2]));
+  } catch {
+    return null;
+  }
+}
 
 export function promptLinkAppPath(
   value: string,
@@ -239,6 +269,7 @@ export function promptLinkAppPath(
 ): string | null {
   const url = parseUrl(value);
   if (!url) return null;
+  if (CORK_SCHEME.test(url.protocol)) return corkThreadAppPath(url);
   if (APP_SCHEME.test(url.protocol)) {
     if (url.host === "new" && (url.pathname === "" || url.pathname === "/")) {
       return `/new${url.search}`;
@@ -257,7 +288,7 @@ export function promptLinkAppPath(
   return thread ? `/${thread[1]}/${thread[2]}${url.search}` : null;
 }
 
-export function promptLinkDeepLink(appPath: string, scheme = "t3code"): string {
+export function promptLinkDeepLink(appPath: string, scheme = "t3dygo"): string {
   const url = new URL(appPath, "https://app.invalid");
   const host = url.pathname === "/new" ? "new" : `threads${url.pathname}`;
   return `${scheme}://${host}${url.search}`;
