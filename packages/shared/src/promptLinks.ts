@@ -230,7 +230,7 @@ export function buildNewThreadLink(input: {
   return url.toString();
 }
 
-const APP_SCHEME = /^t3code(?:-[a-z]+)?:$/;
+const APP_SCHEME = /^(?:t3code(?:-[a-z]+)?|t3dygo(?:-dev|-preview)?):$/;
 const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
 
 const CORK_SCHEME = /^t3cork(?:-dev|-preview)?:$/;
@@ -249,11 +249,11 @@ function threadHandoffPath(environmentId: string, threadId: string): string | nu
 
 export function desktopThreadDeepLink(environmentId: string, threadId: string): string | null {
   const path = threadHandoffPath(environmentId, threadId);
-  return path === null ? null : promptLinkDeepLink(path);
+  return path === null ? null : `t3dygo://threads${path}`;
 }
 
 function corkThreadAppPath(url: URL): string | null {
-  if (url.host !== "app" || url.username || url.password) return null;
+  if ((url.host !== "app" && url.host !== "threads") || url.username || url.password) return null;
   const match = THREAD_PATH.exec(url.pathname);
   if (!match?.[1] || !match[2]) return null;
   try {
@@ -288,7 +288,7 @@ export function promptLinkAppPath(
   return thread ? `/${thread[1]}/${thread[2]}${url.search}` : null;
 }
 
-export function promptLinkDeepLink(appPath: string, scheme = "t3code"): string {
+export function promptLinkDeepLink(appPath: string, scheme = "t3dygo"): string {
   const url = new URL(appPath, "https://app.invalid");
   const host = url.pathname === "/new" ? "new" : `threads${url.pathname}`;
   return `${scheme}://${host}${url.search}`;

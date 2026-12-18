@@ -143,14 +143,17 @@ describe("link round trips", () => {
     const path = promptLinkAppPath(link);
     expect(path).toBe("/env-1/mcp%3A1");
     const deepLink = promptLinkDeepLink(path!);
-    expect(deepLink).toBe("t3code://threads/env-1/mcp%3A1");
+    expect(deepLink).toBe("t3dygo://threads/env-1/mcp%3A1");
     expect(promptLinkAppPath(deepLink)).toBe(path);
   });
 
   it("round-trips desktop thread handoffs with both identifiers", () => {
     const link = desktopThreadDeepLink("env-1", "mcp:1");
-    expect(link).toBe("t3code://threads/env-1/mcp%3A1");
+    expect(link).toBe("t3dygo://threads/env-1/mcp%3A1");
     expect(promptLinkAppPath(link!)).toBe("/env-1/mcp%3A1");
+    for (const scheme of ["t3code", "t3cork", "t3dygo-dev", "t3dygo-preview"]) {
+      expect(promptLinkAppPath(`${scheme}://threads/env-1/mcp%3A1`)).toBe("/env-1/mcp%3A1");
+    }
     expect(desktopThreadDeepLink("new", "thread")).toBeNull();
     expect(desktopThreadDeepLink("env-1", "a/b")).toBeNull();
     expect(promptLinkAppPath("t3cork://env-1/mcp%3A1")).toBeNull();
