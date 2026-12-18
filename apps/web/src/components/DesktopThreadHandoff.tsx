@@ -26,7 +26,7 @@ export function DesktopThreadHandoff({ threadRef }: { threadRef: ScopedThreadRef
   return (
     <div className="hidden shrink-0 items-center justify-end gap-2 border-b px-3 py-1 md:flex">
       <Button size="sm" variant="outline" render={<a href={href} />}>
-        {gt`Open in ${{ app: "T3 Code" }}`}
+        {gt`Open in ${{ app: "T3 Code (Beta)" }}`}
       </Button>
       <Button size="sm" variant="ghost" onClick={() => setStayInBrowser(true)}>
         <T>Don&apos;t show this again</T>

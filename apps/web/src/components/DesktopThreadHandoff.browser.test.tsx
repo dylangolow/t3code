@@ -16,7 +16,7 @@ afterEach(() => {
 
 it("offers the current thread and remembers dismissal across mounts", async () => {
   await using first = await render(<DesktopThreadHandoff threadRef={threadRef} />);
-  expect(first.getByRole("link", { name: "Open in T3 Code" }).element().getAttribute("href")).toBe(
+  expect(first.getByRole("link", { name: "Open in T3 Code (Beta)" }).element().getAttribute("href")).toBe(
     "t3code://threads/remote/mcp%3A42",
   );
   await first.getByRole("button", { name: "Don't show this again" }).click();
